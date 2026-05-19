@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-exchange
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-exchange
+  template:
+    metadata:
+      labels:
+        app: data-exchange
+    spec:
+      containers:
+      - name: busybox-writer
+        image: busybox
+        command: ["/bin/sh", "-c"] 
+        args: ["echo $(date) > /shared/data.txt; sleep 3600"] 
+        volumeMounts:
+        - name: my-volume
+          mountPath: /shared
+      - name: busybox-reader
+        image: busybox
+        command: ["/bin/sh", "-c"]
+        args: ["tail -f /shared/data.txt"] 
+        volumeMounts:
+        - name: my-volume
+          mountPath: /shared
+      volumes:
+      - name: my-volume
+        emptyDir: {} 
